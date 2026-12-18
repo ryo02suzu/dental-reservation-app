@@ -492,8 +492,10 @@ function buildAppointments(): Appointment[] {
   if (pm[3] && !pm[3].firstVisit) Object.assign(pm[3], { status: "pending", source: "web" });
   if (pm[6] && !pm[6].firstVisit) Object.assign(pm[6], { status: "pending", source: "web" });
   // 初診の新しい患者さん（ユニット1・午後・60分。後ろの枠と重なるなら空ける）
-  const fv = pm.find(a => a.unitId === "u1" && a.status === "confirmed" && !a.firstVisit && fits(a, 60))
-    ?? pm.find(a => a.unitId === "u1" && a.status === "confirmed" && !a.firstVisit);
+  // 60分の枠が診療時間内に収まる時刻だけを候補にする
+  const closeAt = hoursFor(TODAY)?.pm[1] ?? 1140;
+  const fv = pm.find(a => a.unitId === "u1" && a.status === "confirmed" && !a.firstVisit && a.start + 60 <= closeAt && fits(a, 60))
+    ?? pm.find(a => a.unitId === "u1" && a.status === "confirmed" && !a.firstVisit && a.start + 60 <= closeAt);
   if (fv) {
     clearFor(fv, 60);
     assign(fv, NEW_PATIENT);

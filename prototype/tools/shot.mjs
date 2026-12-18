@@ -8,7 +8,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 
 const require = createRequire(resolve(new URL(".", import.meta.url).pathname, "../../package.json"));
-const { chromium } = require("playwright-core");
+// playwright-core（リポジトリに入れた場合）か、環境に最初から入っている playwright を使う
+let chromium;
+try { ({ chromium } = require("playwright-core")); } catch { ({ chromium } = require("playwright")); }
 
 const argv = process.argv.slice(2);
 const get = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
